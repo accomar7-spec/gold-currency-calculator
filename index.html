@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14110c">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.gold-api.com https://open.er-api.com https://www.adib.eg; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="حاسبة الذهب والعملات">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<title>حاسبة الذهب والعملات</title>
+<style>
+  :root{
+    --bg:#14110c; --card:#1e1a13; --card2:#262017; --line:#3a3123;
+    --gold:#e2b74f; --gold2:#f6d98a; --txt:#f3ecdf; --mut:#a89a82;
+    --up:#4fc28a; --down:#e86a5a; --r:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:"Noto Kufi Arabic","Noto Sans Arabic",-apple-system,"SF Arabic","Segoe UI",Tahoma,sans-serif;font-size:15px;
+    -webkit-text-size-adjust:100%;text-size-adjust:100%}
+  /* iPhone: keep content clear of the notch / Dynamic Island and the home bar (0 elsewhere) */
+  body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:20}
+  .num{font-variant-numeric:tabular-nums}
+  .ltr{direction:ltr;unicode-bidi:isolate}
+  header{padding:calc(18px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) 8px calc(16px + env(safe-area-inset-left,0px));display:flex;align-items:center;justify-content:space-between}
+  h1{margin:0;font-size:21px;color:var(--gold2);letter-spacing:.3px}
+  .status{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px;margin-top:3px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+  .dot.live{background:var(--up);box-shadow:0 0 0 0 rgba(79,194,138,.6);animation:p 2s infinite}
+  .dot.off{background:var(--down)}
+  @keyframes p{70%{box-shadow:0 0 0 7px rgba(79,194,138,0)}100%{box-shadow:0 0 0 0 rgba(79,194,138,0)}}
+  .iconbtn{background:var(--card2);border:1px solid var(--line);color:var(--gold2);width:42px;height:42px;
+    border-radius:12px;font-size:20px;display:grid;place-items:center;cursor:pointer}
+  .iconbtn.spin span{display:inline-block;animation:s 1s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  main{padding:0 calc(14px + env(safe-area-inset-right,0px)) calc(90px + env(safe-area-inset-bottom,0px)) calc(14px + env(safe-area-inset-left,0px));max-width:620px;margin:0 auto}
+  .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin:6px 0 12px}
+  .seg button{flex:1;border:0;background:none;color:var(--mut);padding:10px 4px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+  .seg button.on{background:linear-gradient(180deg,#f0c964,#c99a33);color:#1a1408}
+  .hero{background:radial-gradient(120% 140% at 100% 0%,#3a2d14 0%,var(--card) 55%);border:1px solid var(--line);
+    border-radius:var(--r);padding:16px}
+  .hero .lbl{color:var(--mut);font-size:13px}
+  .hero .big{font-size:32px;font-weight:700;color:var(--gold2);margin:4px 0 2px}
+  .chg{font-size:13px;margin-inline-start:8px}
+  .chg.up{color:var(--up)} .chg.down{color:var(--down)}
+  .hero .row{display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:13px;color:var(--mut)}
+  .hero .row b{color:var(--txt);font-weight:600}
+  .tabs{display:flex;gap:6px;margin:16px 0 10px}
+  .tabs button{flex:1;font-size:12.5px!important;border:1px solid var(--line);background:var(--card);color:var(--mut);padding:9px 2px;border-radius:999px;font:inherit;font-weight:600;white-space:nowrap;cursor:pointer}
+  .tabs button.on{border-color:var(--gold);color:var(--gold2);background:#2b2214}
+  .panel{display:none}.panel.on{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:10px}
+  .item{display:flex;align-items:center;gap:12px}
+  .badge{min-width:54px;height:54px;border-radius:14px;background:linear-gradient(160deg,#f3d27a,#b8862b);color:#1a1408;
+    display:grid;place-items:center;font-weight:800;font-size:17px;line-height:1.05;text-align:center}
+  .badge small{display:block;font-size:10px;font-weight:700}
+  .badge.bar{background:linear-gradient(160deg,#fbe7a6,#c9952f 60%,#8f6519)}
+  .item .mid{flex:1;min-width:0}
+  .item .t{font-weight:700}
+  .item .sub{color:var(--mut);font-size:12px;margin-top:3px;line-height:1.6}
+  .item .tot{text-align:left}
+  .item .tot .v{font-size:19px;font-weight:700;color:var(--gold2)}
+  .item .tot .c{font-size:11px;color:var(--mut)}
+  .sec{color:var(--mut);font-size:13px;margin:16px 4px 8px}
+  label.f{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px}
+  input[type=number],input[type=text],select{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);
+    border-radius:12px;padding:12px;font:inherit;font-size:16px;outline:none}
+  input:focus,select:focus{border-color:var(--gold)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .sw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0}
+  .sw .h{font-weight:700}.sw .d{font-size:12px;color:var(--mut);margin-top:2px}
+  .toggle{position:relative;width:52px;height:30px;flex:none}
+  .toggle input{opacity:0;width:0;height:0}
+  .toggle i{position:absolute;inset:0;background:#3a3123;border-radius:99px;transition:.2s}
+  .toggle i:before{content:"";position:absolute;width:24px;height:24px;top:3px;right:3px;background:#cfc3ad;border-radius:50%;transition:.2s}
+  .toggle input:checked+i{background:#c99a33}
+  .toggle input:checked+i:before{transform:translateX(-22px);background:#fff4d6}
+  .vatbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:8px 0 4px}
+  .vatbar .card{margin:0;padding:10px 14px}
+  .res .line{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+  .res .line:last-child{border:0}
+  .res .line.total{font-size:20px;font-weight:800;color:var(--gold2)}
+  .note{font-size:12px;color:var(--mut);line-height:1.8;padding:4px}
+  .warn{background:#3a1f18;border:1px solid #6b3426;color:#f1b4a6;border-radius:12px;padding:10px 12px;font-size:13px;margin:10px 0;display:none}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chips button{border:1px solid var(--line);background:var(--card2);color:var(--txt);padding:7px 12px;border-radius:10px;font:inherit;cursor:pointer}
+  .chips button.on{border-color:var(--gold);color:var(--gold2)}
+  .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .rcell{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+  .rcell .k{font-size:12px;color:var(--mut)}
+  .rcell .v{font-size:18px;font-weight:700;color:var(--gold2);margin-top:2px}
+  .badge.fx{font-size:15px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>حاسبة الذهب والعملات</h1>
+    <div class="status"><span class="dot" id="dot"></span><span id="stat">جارٍ جلب السعر…</span></div>
+  </div>
+  <button class="iconbtn" id="refresh" aria-label="تحديث"><span>⟳</span></button>
+</header>
+
+<main>
+  <div class="seg" id="curSeg">
+    <button data-c="SAR">ريال سعودي</button>
+    <button data-c="EGP">جنيه مصري</button>
+    <button data-c="USD">دولار أمريكي</button>
+  </div>
+
+  <div class="hero">
+    <div class="lbl">سعر أونصة الذهب الآن</div>
+    <div><span class="big num" id="oz">—</span><span class="chg" id="chg"></span></div>
+    <div class="row">
+      <div>جرام عيار 24<br><b class="num" id="g24">—</b></div>
+      <div>جرام عيار 21<br><b class="num" id="g21">—</b></div>
+      <div>سعر الصرف<br><b class="num ltr" id="fx">—</b></div>
+    </div>
+  </div>
+  <div class="warn" id="warn"></div>
+
+  <div class="tabs" id="tabs">
+    <button data-p="grams" class="on">أسعار الجرام</button>
+    <button data-p="bars">السبائك</button>
+    <button data-p="fx">العملات</button>
+    <button data-p="calc">احسب</button>
+    <button data-p="set">الإعدادات</button>
+  </div>
+
+  <!-- GRAMS -->
+  <section class="panel on" id="p-grams">
+    <div class="vatbar"><div class="card sw">
+      <div><div class="h">إضافة ضريبة القيمة المضافة</div><div class="d" id="vatDesc"></div></div>
+      <label class="toggle"><input type="checkbox" id="vatT"><i></i></label>
+    </div></div>
+    <div class="sec">سعر الجرام شامل المصنعية <span id="mkDesc"></span></div>
+    <div id="gramList"></div>
+  </section>
+
+  <!-- BARS -->
+  <section class="panel" id="p-bars">
+    <div class="vatbar"><div class="card sw">
+      <div><div class="h">إضافة الضريبة على السبائك</div><div class="d" id="barVatDesc"></div></div>
+      <label class="toggle"><input type="checkbox" id="barVatT"><i></i></label>
+    </div></div>
+    <div class="sec">سبائك عيار 24 <span id="barMkDesc"></span></div>
+    <div id="barList"></div>
+    <div class="sec">الجنيهات الذهب (عيار 21)</div>
+    <div id="coinList"></div>
+  </section>
+
+  <!-- FX -->
+  <section class="panel" id="p-fx">
+    <div class="sec">أسعار السوق <span id="mktTime"></span></div>
+    <div id="mktList"></div>
+    <div class="sec">بنك أبوظبي الإسلامي – مصر <span id="bankTime"></span></div>
+    <div id="bankList"></div>
+    <div class="sec">محوّل العملات</div>
+    <div class="card">
+      <label class="f" style="margin-top:0">المبلغ</label>
+      <input type="number" id="xAmt" inputmode="decimal" value="100" min="0" step="0.01">
+      <label class="f">من</label>
+      <div class="chips" id="xFrom"></div>
+    </div>
+    <div class="card res" id="xRes"></div>
+  </section>
+
+  <!-- CALC -->
+  <section class="panel" id="p-calc">
+    <div class="card">
+      <label class="f" style="margin-top:0">الوزن (جرام)</label>
+      <input type="number" id="cW" inputmode="decimal" value="10" min="0" step="0.01">
+      <label class="f">العيار</label>
+      <div class="chips" id="cK"></div>
+      <label class="f">النوع</label>
+      <div class="chips" id="cType">
+        <button data-t="j" class="on">مشغولات (بمصنعية الجرام)</button>
+        <button data-t="b">سبيكة (بمصنعية السبائك)</button>
+      </div>
+      <div class="sw" style="margin-top:12px">
+        <div class="h">إضافة الضريبة</div>
+        <label class="toggle"><input type="checkbox" id="cVat"><i></i></label>
+      </div>
+    </div>
+    <div class="card res" id="cRes"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="panel" id="p-set">
+    <div class="card">
+      <div class="h" style="font-weight:700">إعدادات <span id="setCur"></span></div>
+      <div class="note">تُحفظ الإعدادات لكل عملة على حدة.</div>
+      <label class="f">طريقة احتساب مصنعية المشغولات</label>
+      <div class="chips" id="mkType">
+        <button data-t="amt">مبلغ ثابت لكل جرام</button>
+        <button data-t="pct">نسبة % من سعر الذهب</button>
+      </div>
+      <div class="grid2">
+        <div><label class="f" id="mkLbl">مصنعية الجرام</label><input type="number" id="sMk" inputmode="decimal" min="0" step="0.01"></div>
+        <div><label class="f" id="barMkLbl">مصنعية السبائك/جرام</label><input type="number" id="sBarMk" inputmode="decimal" min="0" step="0.01"></div>
+      </div>
+      <div class="grid2">
+        <div><label class="f">نسبة الضريبة %</label><input type="number" id="sVat" inputmode="decimal" min="0" max="100" step="0.1"></div>
+        <div><label class="f">تُحسب الضريبة على</label>
+          <select id="sVatOn"><option value="total">الذهب + المصنعية</option><option value="making">المصنعية فقط</option></select></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="h" style="font-weight:700">سعر يدوي (اختياري)</div>
+      <div class="note">اتركه فارغاً لاستخدام السعر المباشر. يفيد عند انقطاع الإنترنت أو للمقارنة.</div>
+      <label class="f">سعر الأونصة بالدولار</label>
+      <input type="number" id="sManual" inputmode="decimal" placeholder="السعر المباشر" min="0" step="0.01">
+    </div>
+    <button class="seg" id="reset" style="width:100%;color:var(--mut);padding:12px;font:inherit;cursor:pointer">استعادة الإعدادات الافتراضية</button>
+    <div class="note">
+      • مصدر سعر الذهب: gold-api.com (السعر الفوري العالمي بالدولار)، ومصدر أسعار الصرف: open.er-api.com.<br>
+      • أسعار بنك أبوظبي الإسلامي من موقع البنك الرسمي adib.eg، وتتحدث حسب ما ينشره البنك.<br>
+      • الأونصة = 31.1035 جرام. سعر العيار = سعر عيار 24 × (العيار ÷ 24).<br>
+      • الأسعار تقديرية مبنية على السعر العالمي، وقد تختلف أسعار المحلات حسب السوق المحلي والمصنعية الفعلية.<br>
+      • في السعودية تخضع المشغولات لضريبة 15%، بينما تُعامل السبائك الاستثمارية (نقاء 99% فأكثر) عادةً بنسبة صفرية. في مصر تُحتسب الضريبة 14% عادةً على المصنعية. عدّل الإعدادات حسب حالتك.
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var OZ = 31.1034768;
+  var KARATS = [24,22,21,18,14,12,9];
+  var BARS = [
+    {w:1,n:"1 جرام"},{w:2.5,n:"2.5 جرام"},{w:5,n:"5 جرام"},{w:10,n:"10 جرام"},
+    {w:20,n:"20 جرام"},{w:OZ,n:"أونصة (31.1 جرام)"},{w:50,n:"50 جرام"},
+    {w:100,n:"100 جرام"},{w:116.64,n:"10 تولة (116.64 جرام)"},{w:250,n:"250 جرام"},
+    {w:500,n:"500 جرام"},{w:1000,n:"1 كيلوجرام"}
+  ];
+  var COINS = [{w:8,n:"جنيه ذهب"},{w:4,n:"نصف جنيه"},{w:2,n:"ربع جنيه"}];
+  var CUR = {
+    SAR:{s:"ر.س",n:"الريال السعودي",d:2},
+    EGP:{s:"ج.م",n:"الجنيه المصري",d:2},
+    USD:{s:"$",n:"الدولار الأمريكي",d:2}
+  };
+  var DEF = {
+    SAR:{mkType:"amt",mk:30,barMk:0,vat:true,barVat:false,vatRate:15,vatOn:"total"},
+    EGP:{mkType:"amt",mk:150,barMk:0,vat:true,barVat:false,vatRate:14,vatOn:"making"},
+    USD:{mkType:"amt",mk:8,barMk:0,vat:false,barVat:false,vatRate:0,vatOn:"total"}
+  };
+  var FALLBACK_FX = {USD:1,SAR:3.75,EGP:50};
+
+  function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  function clone(o){return JSON.parse(JSON.stringify(o))}
+
+  // ---- validation helpers: anything from storage or the network is untrusted ----
+  function numIn(v,lo,hi){ v=Number(v); return (typeof v==="number" && isFinite(v) && v>=lo && v<=hi) ? v : NaN; }
+  function numOr(v,d,lo,hi){ v=Number(v); if(!isFinite(v)) return d; return Math.min(hi,Math.max(lo,v)); }
+  function isObj(o){ return !!o && typeof o==="object" && !Array.isArray(o); }
+  // plausible ranges (protect against broken/garbage API responses)
+  var RANGE = {oz:[300,50000], SAR:[3,4.5], EGP:[5,500], bankUSD:[5,500], bankSAR:[1,150], bankEUR:[5,600]};
+
+  function cleanSettings(s){
+    var o={cur:"SAR",manual:"",per:{}};
+    if(isObj(s)){
+      if(s.cur==="SAR"||s.cur==="EGP"||s.cur==="USD") o.cur=s.cur;
+      var m=numIn(s.manual,0.01,1e6); o.manual=isFinite(m)?String(m):"";
+    }
+    ["SAR","EGP","USD"].forEach(function(c){
+      var src=(isObj(s)&&isObj(s.per)&&isObj(s.per[c]))?s.per[c]:{}, d=DEF[c];
+      o.per[c]={
+        mkType: src.mkType==="pct"?"pct":"amt",
+        mk: numOr(src.mk,d.mk,0,1e6), barMk: numOr(src.barMk,d.barMk,0,1e6),
+        vat: typeof src.vat==="boolean"?src.vat:d.vat, barVat: typeof src.barVat==="boolean"?src.barVat:d.barVat,
+        vatRate: numOr(src.vatRate,d.vatRate,0,100), vatOn: src.vatOn==="making"?"making":"total"
+      };
+    });
+    return o;
+  }
+  function cleanData(d){
+    if(!isObj(d)) return null;
+    var o={oz:numIn(d.oz,RANGE.oz[0],RANGE.oz[1]), at:numOr(d.at,0,0,9e15),
+      dayOz:numIn(d.dayOz,RANGE.oz[0],RANGE.oz[1]), day:typeof d.day==="string"?d.day.slice(0,10):"",
+      fx:{USD:1,SAR:FALLBACK_FX.SAR,EGP:FALLBACK_FX.EGP}, fxAt:numOr(d.fxAt,0,0,9e15), fxSrc:numOr(d.fxSrc,0,0,9e15)};
+    if(isObj(d.fx)){ var a=numIn(d.fx.SAR,RANGE.SAR[0],RANGE.SAR[1]), b=numIn(d.fx.EGP,RANGE.EGP[0],RANGE.EGP[1]);
+      if(isFinite(a)) o.fx.SAR=a; if(isFinite(b)) o.fx.EGP=b; if(!isFinite(a)||!isFinite(b)) o.fxAt=0; } else o.fxAt=0;
+    if(!isFinite(o.oz)) o.oz=null;
+    return o;
+  }
+  function cleanBank(b){
+    if(!isObj(b)) return null;
+    var o={at:numOr(b.at,0,0,9e15), mod:(typeof b.mod==="string" && /^[0-9\/ :.\-APMapm]{0,40}$/.test(b.mod))?b.mod:""}, any=false;
+    ["USD","SAR","EUR"].forEach(function(c){
+      var r=b[c], R=RANGE["bank"+c]; if(!isObj(r)) return;
+      var v={}, ok=true;
+      ["cb","cs","tb","ts"].forEach(function(k){ var x=Number(r[k]); if(x===0) v[k]=0; else { x=numIn(x,R[0],R[1]); if(!isFinite(x)) ok=false; v[k]=x; } });
+      if(ok && (v.cb>0||v.tb>0)){ o[c]=v; any=true; }
+    });
+    return (any && o.USD) ? o : null;
+  }
+
+  var st = cleanSettings(load("gold.settings",null));
+  var data = cleanData(load("gold.data",null));
+  var tab = "grams", calc = {k:21,t:"j"};
+
+  var $ = function(id){return document.getElementById(id)};
+  function fmt(v,d){ v=Number(v); if(!isFinite(v)) return "—";
+    return v.toLocaleString("en-US",{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?2:d}); }
+  function money(v){ return fmt(v,CUR[st.cur].d)+"\u00A0"+CUR[st.cur].s; }
+
+  function manualOz(){ return numIn(st.manual,0.01,1e6); }
+  function ozUSD(){ var m=manualOz(); return isFinite(m)?m:((data&&data.oz>0)?data.oz:NaN); }
+  function rate(){ return (data&&data.fx&&data.fx[st.cur]) || FALLBACK_FX[st.cur]; }
+  function g24(){ return ozUSD()/OZ*rate(); }
+  function P(){ return st.per[st.cur]; }
+
+  // price breakdown for weight w of karat k
+  function price(w,k,type,withVat){
+    var p=P(), gold=g24()*k/24*w, mk;
+    if(type==="b") mk=p.barMk*w;
+    else mk = p.mkType==="pct" ? gold*p.mk/100 : p.mk*w;
+    var base = p.vatOn==="making" ? mk : gold+mk;
+    var vat = withVat ? base*p.vatRate/100 : 0;
+    return {gold:gold,mk:mk,vat:vat,total:gold+mk+vat};
+  }
+
+  function itemHTML(badge,cls,title,b,showVat){
+    var sub="ذهب "+money(b.gold)+(b.mk>0?" + مصنعية "+money(b.mk):" (بدون مصنعية)")+(showVat?" + ضريبة "+money(b.vat):"");
+    return '<div class="card item"><div class="badge '+cls+'">'+badge+'</div><div class="mid"><div class="t">'+title+
+      '</div><div class="sub num">'+sub+'</div></div><div class="tot"><div class="v num">'+
+      fmt(b.total)+'</div><div class="c">'+CUR[st.cur].s+'</div></div></div>';
+  }
+
+  function render(){
+    var p=P(), has=isFinite(ozUSD());
+    document.querySelectorAll("#curSeg button").forEach(function(b){b.classList.toggle("on",b.dataset.c===st.cur)});
+    // hero
+    $("oz").textContent = has? money(ozUSD()*rate()) : "—";
+    var chg=$("chg"); chg.textContent=""; chg.className="chg";
+    if(has && !isFinite(manualOz()) && data && data.dayOz>0 && data.day===today() && data.dayOz!==data.oz){
+      var d=data.oz-data.dayOz, up=d>0;
+      chg.textContent=(up?"▲ ":"▼ ")+fmt(Math.abs(d)/data.dayOz*100)+"% اليوم"; chg.className="chg "+(up?"up":"down");
+    }
+    applyStatus();
+    $("g24").textContent = has? money(g24()) : "—";
+    $("g21").textContent = has? money(g24()*21/24) : "—";
+    $("fx").textContent = st.cur==="USD" ? "1 $" : "1$ = "+fmt(rate(),st.cur==="SAR"?4:2);
+    if(!has){ $("gramList").innerHTML=$("barList").innerHTML=$("coinList").innerHTML='<div class="card note">لا يوجد سعر بعد. تأكد من الاتصال بالإنترنت أو أدخل سعراً يدوياً من الإعدادات.</div>'; $("cRes").innerHTML=""; renderSettings(); renderFx(); return; }
+
+    var vatTxt = fmt(p.vatRate,p.vatRate%1?1:0)+"% على "+(p.vatOn==="making"?"المصنعية فقط":"الذهب + المصنعية");
+    $("vatT").checked=p.vat; $("vatDesc").textContent=vatTxt;
+    $("barVatT").checked=p.barVat; $("barVatDesc").textContent=vatTxt;
+    $("mkDesc").textContent = "("+(p.mkType==="pct"? fmt(p.mk,p.mk%1?2:0)+"% مصنعية" : fmt(p.mk)+" "+CUR[st.cur].s+" مصنعية/جرام")+")";
+    $("barMkDesc").textContent = "(مصنعية "+fmt(p.barMk)+" "+CUR[st.cur].s+"/جرام)";
+
+    $("gramList").innerHTML = KARATS.map(function(k){
+      return itemHTML(k+"<small>عيار</small>","","جرام عيار "+k,price(1,k,"j",p.vat),p.vat);
+    }).join("");
+    $("barList").innerHTML = BARS.map(function(b){
+      var lbl = b.w>=1000 ? "1<small>كجم</small>" : (b.w===OZ? "1<small>أونصة</small>" : (b.w===116.64?"10<small>تولة</small>":b.w+"<small>جم</small>"));
+      return itemHTML(lbl,"bar","سبيكة "+b.n,price(b.w,24,"b",p.barVat),p.barVat);
+    }).join("");
+    $("coinList").innerHTML = COINS.map(function(c){
+      return itemHTML(c.w+"<small>جم</small>","",c.n+" ("+c.w+" جرام)",price(c.w,21,"b",p.barVat),p.barVat);
+    }).join("");
+    renderCalc(); renderSettings(); renderFx();
+  }
+
+  function renderCalc(){
+    $("cK").innerHTML = KARATS.map(function(k){return '<button data-k="'+k+'" class="'+(k===calc.k?"on":"")+'">'+k+'</button>'}).join("");
+    document.querySelectorAll("#cType button").forEach(function(b){b.classList.toggle("on",b.dataset.t===calc.t)});
+    if(calc.vat==null) calc.vat=P().vat; $("cVat").checked=calc.vat;
+    var w=numOr($("cW").value,0,0,1e7), b=price(w,calc.k,calc.t,calc.vat);
+    $("cRes").innerHTML =
+      '<div class="line"><span>قيمة الذهب ('+fmt(w,2)+' جم عيار '+calc.k+')</span><b class="num">'+money(b.gold)+'</b></div>'+
+      '<div class="line"><span>المصنعية</span><b class="num">'+money(b.mk)+'</b></div>'+
+      '<div class="line"><span>الضريبة'+(calc.vat?' ('+fmt(P().vatRate,P().vatRate%1?1:0)+'%)':' (غير مضافة)')+'</span><b class="num">'+money(b.vat)+'</b></div>'+
+      '<div class="line total"><span>الإجمالي</span><span class="num">'+money(b.total)+'</span></div>';
+  }
+
+  var xFrom="USD";
+  var FXN={USD:{n:"الدولار الأمريكي",s:"$",b:"$"},SAR:{n:"الريال السعودي",s:"ر.س",b:"ر.س"},EGP:{n:"الجنيه المصري",s:"ج.م",b:"ج.م"}};
+  function fx(c){ return (data&&data.fx&&data.fx[c]) || FALLBACK_FX[c]; }
+  function cross(a,b){ return fx(b)/fx(a); } // 1 a = ? b
+  function dt(ms){ try{ return new Date(ms).toLocaleString("ar-EG",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}); }catch(e){return ""} }
+  function card(badge,title,sub,val,unit){
+    return '<div class="card item"><div class="badge fx">'+badge+'</div><div class="mid"><div class="t">'+title+
+      '</div><div class="sub num">'+sub+'</div></div><div class="tot"><div class="v num">'+val+'</div><div class="c">'+unit+'</div></div></div>';
+  }
+  function renderFx(){
+    $("mktTime").textContent = data&&data.fxSrc ? "(تحديث "+dt(data.fxSrc)+")" : "";
+    $("mktList").innerHTML =
+      card("$<small>USD</small>","1 دولار أمريكي","= "+fmt(cross("USD","SAR"),4)+"\u00A0ريال سعودي",fmt(cross("USD","EGP"),4),"جنيه مصري")+
+      card("ر.س<small>SAR</small>","1 ريال سعودي","= "+fmt(cross("SAR","USD"),4)+"\u00A0دولار",fmt(cross("SAR","EGP"),4),"جنيه مصري")+
+      card("ج.م<small>EGP</small>","100 جنيه مصري","= "+fmt(100*cross("EGP","SAR"),4)+"\u00A0ريال سعودي",fmt(100*cross("EGP","USD"),4),"دولار");
+    $("bankTime").textContent = bank&&bank.mod ? "(آخر تحديث من البنك "+bank.mod.replace(/\/\d{4}\s*-\s*/," • ").replace(/AM/i,"ص").replace(/PM/i,"م")+")" : "";
+    var bh="";
+    if(bankErr) bh+='<div class="card note">تعذّر جلب أسعار البنك'+(bank?'، يتم عرض آخر أسعار محفوظة.':'. اضغط زر التحديث للمحاولة مرة أخرى.')+'</div>';
+    if(bank){
+      ["USD","SAR"].forEach(function(c){
+        var b=bank[c]; if(!b) return;
+        var diff=b.cb-cross(c,"EGP"), bv=function(x){ return x>0?fmt(x,4):"—"; };
+        bh+='<div class="card"><div class="item"><div class="badge fx">'+FXN[c].b+'<small>'+c+'</small></div><div class="mid"><div class="t">'+FXN[c].n+
+          '</div><div class="sub num">سعر السوق '+fmt(cross(c,"EGP"),4)+' ج.م'+(b.cb>0?' • الفرق <span class="ltr">'+(diff>=0?"+":"")+fmt(diff,4)+'</span>':'')+'</div></div></div>'+
+          '<div class="rgrid">'+
+          '<div class="rcell"><div class="k">نقدي – شراء</div><div class="v num">'+bv(b.cb)+'</div></div>'+
+          '<div class="rcell"><div class="k">نقدي – بيع</div><div class="v num">'+bv(b.cs)+'</div></div>'+
+          '<div class="rcell"><div class="k">تحويل – شراء</div><div class="v num">'+bv(b.tb)+'</div></div>'+
+          '<div class="rcell"><div class="k">تحويل – بيع</div><div class="v num">'+bv(b.ts)+'</div></div>'+
+          '</div></div>';
+      });
+      bh+='<div class="note">الأسعار بالجنيه المصري لكل وحدة. "شراء" هو السعر الذي يشتري به البنك منك، و"بيع" هو السعر الذي يبيع لك به.</div>';
+    } else if(!bankErr) bh+='<div class="card note">جارٍ جلب أسعار البنك…</div>';
+    $("bankList").innerHTML=bh;
+
+    // converter
+    $("xFrom").innerHTML=["USD","SAR","EGP"].map(function(c){return '<button data-c="'+c+'" class="'+(c===xFrom?"on":"")+'">'+FXN[c].n+'</button>'}).join("");
+    var a=numOr($("xAmt").value,0,0,1e12), h="";
+    ["USD","SAR","EGP"].forEach(function(c){
+      if(c===xFrom) return;
+      h+='<div class="line"><span>'+FXN[c].n+' (سعر السوق)</span><b class="num">'+fmt(a*cross(xFrom,c))+'\u00A0'+FXN[c].s+'</b></div>';
+    });
+    if(bank){
+      if(xFrom!=="EGP" && bank[xFrom] && bank[xFrom].cb>0)
+        h+='<div class="line total"><span>عند بيعها للبنك</span><span class="num">'+fmt(a*bank[xFrom].cb)+'\u00A0ج.م</span></div>';
+      if(xFrom==="EGP") ["USD","SAR"].forEach(function(c){ if(bank[c]&&bank[c].cs>0)
+        h+='<div class="line"><span>شراء '+FXN[c].n+' من البنك</span><b class="num">'+fmt(a/bank[c].cs)+'\u00A0'+FXN[c].s+'</b></div>'; });
+    }
+    $("xRes").innerHTML=h;
+  }
+
+  function renderSettings(){
+    var p=P();
+    $("setCur").textContent=CUR[st.cur].n;
+    document.querySelectorAll("#mkType button").forEach(function(b){b.classList.toggle("on",b.dataset.t===p.mkType)});
+    $("mkLbl").textContent = p.mkType==="pct" ? "نسبة المصنعية %" : "مصنعية الجرام ("+CUR[st.cur].s+")";
+    $("barMkLbl").textContent = "مصنعية السبائك/جرام ("+CUR[st.cur].s+")";
+    var a=document.activeElement;
+    if(a!==$("sMk")) $("sMk").value=p.mk;
+    if(a!==$("sBarMk")) $("sBarMk").value=p.barMk;
+    if(a!==$("sVat")) $("sVat").value=p.vatRate;
+    $("sVatOn").value=p.vatOn;
+    if(a!==$("sManual")) $("sManual").value=st.manual;
+  }
+
+  function persist(){ save("gold.settings",st); render(); }
+
+  // status
+  var status={kind:"",txt:"جارٍ جلب السعر…"};
+  function setStatus(kind,txt){ status={kind:kind,txt:txt}; applyStatus(); }
+  function applyStatus(){
+    if(isFinite(manualOz())){ $("dot").className="dot"; $("stat").textContent="سعر يدوي مُفعّل – ألغِه من الإعدادات"; return; }
+    $("dot").className="dot "+status.kind; $("stat").textContent=status.txt;
+  }
+  function today(){ var d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+  function timeStr(ms){ try{ var d=new Date(ms), sameDay=(new Date()).toDateString()===d.toDateString();
+    return d.toLocaleString("ar-EG", sameDay?{hour:"2-digit",minute:"2-digit"}:{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}); }catch(e){return ""} }
+  function showWarn(t){ var w=$("warn"); w.textContent=t||""; w.style.display=t?"block":"none"; }
+
+  var cbs={}, cbn=0;
+  window.__nativeCb=function(id,ok,body){ var c=cbs[id]; delete cbs[id]; if(c) c(ok,body); };
+  function getText(u){
+    if(window.Native && Native.get){
+      return new Promise(function(res,rej){
+        var id="c"+(++cbn), t=setTimeout(function(){ delete cbs[id]; rej(new Error("timeout")); },25000);
+        cbs[id]=function(ok,b){ clearTimeout(t); (ok && typeof b==="string") ? res(b) : rej(new Error(String(b))); };
+        try{ Native.get(u,id); }catch(e){ clearTimeout(t); delete cbs[id]; rej(e); }
+      });
+    }
+    var c=new AbortController(), t=setTimeout(function(){c.abort()},15000);
+    return fetch(u,{cache:"no-store",signal:c.signal}).then(function(r){clearTimeout(t); if(!r.ok) throw new Error(r.status); return r.text();});
+  }
+  function getJSON(u){ return getText(u).then(JSON.parse); }
+
+  // ADIB Egypt rates page -> {USD:{cb,cs,tb,ts}, SAR:{...}, EUR:{...}, mod:"19/11/2026 - 09:32 AM"}
+  var BANK_URL="https://www.adib.eg/Foreign-Currencies";
+  // Website version: rates published every 15 minutes by the repo's GitHub Action
+  var BANK_JSON="https://raw.githubusercontent.com/accomar7-spec/gold-currency-calculator/main/data/adib.json";
+  var BANK_NAMES={USD:/us dollar/i, SAR:/saudi/i, EUR:/^euro$/i};
+  function parseBank(html){
+    var doc=new DOMParser().parseFromString(html,"text/html"), out={};
+    var tbl=doc.querySelector("table.tbl-analyst"); if(!tbl) throw new Error("no table");
+    tbl.querySelectorAll("tr").forEach(function(tr){
+      var td=tr.querySelectorAll("td"); if(td.length<5) return;
+      var name=td[0].textContent.trim();
+      Object.keys(BANK_NAMES).forEach(function(k){
+        if(BANK_NAMES[k].test(name)){
+          var v=[1,2,3,4].map(function(i){return parseFloat(td[i].textContent)});
+          if(v[0]>0||v[2]>0) out[k]={cb:v[0],cs:v[1],tb:v[2],ts:v[3]};
+        }
+      });
+    });
+    var m=/Last Modified on\s*([0-9\/]+\s*-\s*[0-9:]+\s*[AP]M)/i.exec((doc.body?doc.body.textContent:"").replace(/\s+/g," "));
+    out.mod = m ? m[1] : "";
+    out = cleanBank(out);
+    if(!out) throw new Error("bank data invalid");
+    return out;
+  }
+
+  var busy=false;
+  var bank = cleanBank(load("gold.bank",null)), bankErr=false;
+  function refresh(force){
+    if(busy) return; busy=true; $("refresh").classList.add("spin");
+    force = force===true;
+    var fxFresh = !force && data && data.fx && data.fxAt && (Date.now()-data.fxAt < 3600e3);
+    var bankFresh = !force && bank && bank.at && (Date.now()-bank.at < 10*60e3);
+    Promise.allSettled([
+      getJSON("https://api.gold-api.com/price/XAU"),
+      fxFresh ? Promise.resolve(null) : getJSON("https://open.er-api.com/v6/latest/USD"),
+      bankFresh ? Promise.resolve(null) : (window.Native ? getText(BANK_URL).then(parseBank) : getJSON(BANK_JSON+"?t="+Date.now()).then(function(j){ var b=cleanBank(j); if(!b) throw new Error("bank data invalid"); return b; }))
+    ]).then(function(r){
+      if(r[2].status==="fulfilled"){ if(r[2].value){ bank=r[2].value; bank.at=Date.now(); save("gold.bank",bank); } bankErr=false; }
+      else bankErr=true;
+      var d = data ? clone(data) : cleanData({});
+      var newOz = r[0].status==="fulfilled" && isObj(r[0].value) ? numIn(r[0].value.price,RANGE.oz[0],RANGE.oz[1]) : NaN;
+      var goldOk = isFinite(newOz);
+      if(goldOk){
+        if(d.day!==today() || !(d.dayOz>0)){ d.day=today(); d.dayOz=newOz; }
+        d.oz=newOz; d.at=Date.now();
+      }
+      if(r[1].status==="fulfilled" && isObj(r[1].value) && isObj(r[1].value.rates)){
+        var R=r[1].value.rates, sar=numIn(R.SAR,RANGE.SAR[0],RANGE.SAR[1]), egp=numIn(R.EGP,RANGE.EGP[0],RANGE.EGP[1]);
+        if(isFinite(sar) && isFinite(egp)){
+          d.fx={USD:1,SAR:sar,EGP:egp}; d.fxAt=Date.now();
+          var src=numIn(r[1].value.time_last_update_unix,1e9,1e10); d.fxSrc = isFinite(src) ? src*1000 : d.fxAt;
+        }
+      }
+      data=d; save("gold.data",data);
+      if(goldOk){ setStatus("live","مباشر • آخر تحديث "+timeStr(d.at)); showWarn(""); }
+      else if(d.oz){ setStatus("off","غير متصل • آخر سعر محفوظ "+timeStr(d.at)); showWarn("تعذّر جلب السعر المباشر، يتم عرض آخر سعر محفوظ."); }
+      else { setStatus("off","غير متصل"); showWarn("تعذّر جلب السعر. تأكد من اتصال الإنترنت ثم اضغط زر التحديث."); }
+      if(!d.fxAt) showWarn("تعذّر جلب سعر الصرف، تُستخدم قيم تقريبية.");
+      render();
+    }).finally(function(){ busy=false; $("refresh").classList.remove("spin"); });
+  }
+
+  // events
+  $("curSeg").addEventListener("click",function(e){var c=e.target.dataset.c; if(c){st.cur=c; calc.vat=null; persist();}});
+  $("tabs").addEventListener("click",function(e){var t=e.target.dataset.p; if(!t) return; tab=t;
+    document.querySelectorAll("#tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.p===t)});
+    document.querySelectorAll(".panel").forEach(function(p){p.classList.toggle("on",p.id==="p-"+t)});});
+  $("refresh").addEventListener("click",function(){refresh(true)});
+  $("xAmt").addEventListener("input",renderFx);
+  $("xFrom").addEventListener("click",function(e){var c=e.target.dataset.c; if(c){xFrom=c; renderFx();}});
+  $("vatT").addEventListener("change",function(){P().vat=this.checked; calc.vat=this.checked; persist();});
+  $("barVatT").addEventListener("change",function(){P().barVat=this.checked; persist();});
+  $("cVat").addEventListener("change",function(){calc.vat=this.checked; renderCalc();});
+  $("cW").addEventListener("input",renderCalc);
+  $("cK").addEventListener("click",function(e){var k=+e.target.dataset.k; if(k){calc.k=k; renderCalc();}});
+  $("cType").addEventListener("click",function(e){var t=e.target.dataset.t; if(t){calc.t=t; renderCalc();}});
+  $("mkType").addEventListener("click",function(e){var t=e.target.dataset.t; if(t && t!==P().mkType){P().mkType=t; P().mk = t==="pct"?10:DEF[st.cur].mk; persist();}});
+  function num(id,key,max){ $(id).addEventListener("input",function(){ P()[key]=numOr(this.value,0,0,max); persist();}); }
+  num("sMk","mk",1e6); num("sBarMk","barMk",1e6); num("sVat","vatRate",100);
+  $("sVatOn").addEventListener("change",function(){P().vatOn=this.value; persist();});
+  $("sManual").addEventListener("input",function(){ var m=numIn(this.value,0.01,1e6); st.manual=isFinite(m)?String(m):""; persist();});
+  $("reset").addEventListener("click",function(){st.per[st.cur]=clone(DEF[st.cur]); st.manual=""; calc.vat=null; persist();});
+
+  if(data && data.oz) setStatus("off","آخر سعر محفوظ "+timeStr(data.at));
+  render(); refresh();
+  // offline support when served as a website (iPhone home-screen app)
+  if("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")){
+    try{ navigator.serviceWorker.register("sw.js").catch(function(){}); }catch(e){}
+  }
+  setInterval(function(){ if(!document.hidden) refresh(); },60000);
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden) refresh(); });
+})();
+</script>
+</body>
+</html>
