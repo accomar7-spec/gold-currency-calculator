@@ -1,7 +1,7 @@
 // Offline support: keeps the app shell so it opens without internet.
 // Prices are never cached here; the page keeps its own last-known prices.
-const CACHE = "gold-calc-v1";
-const SHELL = ["./", "manifest.webmanifest",
+const CACHE = "gold-calc-v2";
+const SHELL = ["./", "manifest.json",
   "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {
