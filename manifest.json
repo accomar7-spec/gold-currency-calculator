@@ -3,7 +3,7 @@
   "short_name": "حاسبة الذهب والعملات",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./",
+  "start_url": "index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

@@ -1,7 +1,7 @@
 // Offline support: keeps the app shell so it opens without internet.
 // Prices are never cached here; the page keeps its own last-known prices.
 const CACHE = "gold-calc-v2";
-const SHELL = ["./", "manifest.json",
+const SHELL = ["index.html", "manifest.json",
   "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -32,6 +32,6 @@ self.addEventListener("fetch", (e) => {
         }
         return res;
       })
-      .catch(() => caches.match(req).then((r) => r || caches.match("./")))
+      .catch(() => caches.match(req).then((r) => r || caches.match("index.html")))
   );
 });
